@@ -507,7 +507,7 @@ export function CompaniesPage() {
                         {comp.ruc}
                       </Text>
                       {comp.trademark_name && (
-                        <Badge size="xs" variant="outline" color="gray">
+                        <Badge size="xs" variant="outline" color="blue">
                           {comp.trademark_name}
                         </Badge>
                       )}
