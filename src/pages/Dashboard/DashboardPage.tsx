@@ -78,10 +78,13 @@ export function DashboardPage() {
   ) => {
     const num = typeof val === "number" ? val : parseFloat(String(val || 0));
     const safeNum = isNaN(num) ? 0 : num;
-    return `${currency === "USD" ? "$" : "S/"} ${safeNum.toLocaleString("es-PE", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+    return `${currency === "USD" ? "$" : "S/"} ${safeNum.toLocaleString(
+      "es-PE",
+      {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      },
+    )}`;
   };
 
   return (
@@ -96,8 +99,8 @@ export function DashboardPage() {
             style={{ letterSpacing: "-0.4px" }}
           >
             {isSuperAdmin
-              ? "Panel de Administración Factos"
-              : "Panel de Desarrollador Factos"}
+              ? "Panel de Administración Haniafacs"
+              : "Panel de Desarrollador Haniafacs"}
           </Title>
           <Text size="sm" c="dimmed">
             {isSuperAdmin
@@ -303,7 +306,8 @@ export function DashboardPage() {
               <Group gap={4}>
                 <Users size={14} color="var(--mantine-color-gray-6)" />
                 <Text size="xs" c="dimmed">
-                  {stats?.users.total ?? 0} Usuarios ({stats?.users.developers ?? 0} Devs)
+                  {stats?.users.total ?? 0} Usuarios (
+                  {stats?.users.developers ?? 0} Devs)
                 </Text>
               </Group>
             ) : (
@@ -443,7 +447,7 @@ export function DashboardPage() {
                   Empresas Registradas
                 </Title>
                 <Text size="xs" c="dimmed">
-                  Entidades activas en Factos
+                  Entidades activas en Haniafacs
                 </Text>
               </Box>
               <Button

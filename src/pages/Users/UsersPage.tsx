@@ -252,7 +252,7 @@ export function UsersPage() {
           </Title>
           <Text size="sm" c="dimmed">
             Cree y gestione cuentas para desarrolladores de empresas que usarán
-            el facturador Factos
+            el facturador Haniafacs
           </Text>
         </Box>
 
@@ -453,7 +453,9 @@ export function UsersPage() {
               label="Crear Empresa de Prueba SUNAT Beta automáticamente"
               description="Clona una empresa de prueba con RUC 20000000001 y credenciales MODDATOS para que este usuario pueda testear inmediatamente."
               color="teal"
-              {...createForm.getInputProps("create_test_company", { type: "checkbox" })}
+              {...createForm.getInputProps("create_test_company", {
+                type: "checkbox",
+              })}
             />
 
             <Group justify="flex-end" mt="md">
@@ -541,7 +543,7 @@ export function UsersPage() {
         <Stack gap="md">
           <Text size="sm" c="dimmed">
             Genere un token Bearer personal para que este desarrollador pueda
-            consumir la API de Factos desde sus sistemas (ERP, e-commerce o
+            consumir la API de Haniafacs desde sus sistemas (ERP, e-commerce o
             scripts).
           </Text>
 

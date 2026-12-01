@@ -23,15 +23,15 @@ class ApiError extends Error {
 }
 
 export function getToken(): string | null {
-  return localStorage.getItem("factos_token");
+  return localStorage.getItem("haniafacs_token");
 }
 
 export function setToken(token: string): void {
-  localStorage.setItem("factos_token", token);
+  localStorage.setItem("haniafacs_token", token);
 }
 
 export function removeToken(): void {
-  localStorage.removeItem("factos_token");
+  localStorage.removeItem("haniafacs_token");
 }
 
 async function request<T>(
@@ -145,12 +145,13 @@ export const api = {
       return res.data;
     },
     createTestCompany: async (): Promise<Company> => {
-      const res = await request<{ status: string; message: string; data: Company }>(
-        "/companies/test-company",
-        {
-          method: "POST",
-        },
-      );
+      const res = await request<{
+        status: string;
+        message: string;
+        data: Company;
+      }>("/companies/test-company", {
+        method: "POST",
+      });
       return res.data;
     },
     create: async (formData: FormData): Promise<Company> => {
@@ -345,7 +346,11 @@ export const api = {
       role?: string;
       is_active?: boolean;
       create_test_company?: boolean;
-    }): Promise<{ user: User; api_key: string; test_company?: Company | null }> => {
+    }): Promise<{
+      user: User;
+      api_key: string;
+      test_company?: Company | null;
+    }> => {
       const res = await request<{
         status: string;
         message: string;

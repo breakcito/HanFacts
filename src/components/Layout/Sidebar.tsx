@@ -84,7 +84,7 @@ export function Sidebar() {
                 size="lg"
                 style={{ letterSpacing: "-0.5px", lineHeight: 1.1 }}
               >
-                FACTOS
+                HANIAFACS
               </Text>
               <Text
                 size="10px"

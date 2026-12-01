@@ -74,12 +74,13 @@ export function Header() {
     if (location.pathname.startsWith("/documents"))
       return "Comprobantes de Pago";
     if (location.pathname.startsWith("/despatches")) return "Guías de Remisión";
-    if (location.pathname.startsWith("/api-keys")) return "API Keys (POS / ERP)";
+    if (location.pathname.startsWith("/api-keys"))
+      return "API Keys (POS / ERP)";
     if (location.pathname.startsWith("/users"))
       return "Gestión de Desarrolladores";
     if (location.pathname.startsWith("/settings"))
       return "Configuración del Sistema";
-    return "Factos";
+    return "Haniafacs";
   };
 
   return (
@@ -176,7 +177,9 @@ export function Header() {
               type="date"
               size="xs"
               value={tcDate}
-              onChange={(e) => handleDateChange(e.currentTarget.value.toUpperCase())}
+              onChange={(e) =>
+                handleDateChange(e.currentTarget.value.toUpperCase())
+              }
             />
             <Button
               leftSection={<RefreshCw size={14} />}
@@ -267,4 +270,3 @@ export function Header() {
     </>
   );
 }
-

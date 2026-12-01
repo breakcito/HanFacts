@@ -699,7 +699,7 @@ export function CompaniesPage() {
 
                 <TextInput
                   label="Nombre Comercial"
-                  placeholder="Factos Tech"
+                  placeholder="Haniafacs Tech"
                   {...form.getInputProps("trademark_name")}
                 />
 
@@ -836,7 +836,7 @@ export function CompaniesPage() {
               <Stack gap="md">
                 <TextInput
                   label="URL del Webhook de Recepción"
-                  placeholder="https://su-sistema.com/api/webhooks/factos"
+                  placeholder="https://su-sistema.com/api/webhooks/haniafacs"
                   {...form.getInputProps("webhook_url")}
                 />
 

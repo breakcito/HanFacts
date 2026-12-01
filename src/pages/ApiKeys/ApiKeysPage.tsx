@@ -414,7 +414,7 @@ export function ApiKeysPage() {
               {`curl -X POST /api/v1/invoices \\
   -H "Content-Type: application/json" \\
   -H "Accept: application/json" \\
-  -H "Authorization: Bearer factos_live_TU_API_KEY_AQUI" \\
+  -H "Authorization: Bearer haniafacs_live_TU_API_KEY_AQUI" \\
   -d '{
     "company_id": "TU-COMPANY-UUID",
     "series": "F001",
@@ -427,7 +427,7 @@ export function ApiKeysPage() {
 
           <Tabs.Panel value="php">
             <Code block style={{ fontSize: "12px" }}>
-              {`$response = Http::withToken('factos_live_TU_API_KEY_AQUI')
+              {`$response = Http::withToken('haniafacs_live_TU_API_KEY_AQUI')
     ->post('/api/v1/invoices', [
         'company_id' => 'TU-COMPANY-UUID',
         'series' => 'F001',
@@ -443,7 +443,7 @@ export function ApiKeysPage() {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Bearer factos_live_TU_API_KEY_AQUI'
+    'Authorization': 'Bearer haniafacs_live_TU_API_KEY_AQUI'
   },
   body: JSON.stringify({ company_id: 'TU-COMPANY-UUID', total: 118.00 })
 });`}

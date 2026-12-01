@@ -88,7 +88,7 @@ export function LoginPage() {
                 fw={800}
                 style={{ letterSpacing: "-0.5px", lineHeight: 1.1 }}
               >
-                FACTOS
+                HANIAFACS
               </Title>
               <Text
                 size="xs"
@@ -135,7 +135,7 @@ export function LoginPage() {
             <Stack gap="md">
               <TextInput
                 label="Correo electrónico"
-                placeholder="admin@factos.pe"
+                placeholder="admin@haniafacs.pe"
                 leftSection={<Mail size={16} />}
                 required
                 {...form.getInputProps("email")}
@@ -165,7 +165,7 @@ export function LoginPage() {
         </Card>
 
         <Text ta="center" size="xs" c="dimmed" mt="xl">
-          Factos © {new Date().getFullYear()} • Plataforma Privada de
+          Haniafacs © {new Date().getFullYear()} • Plataforma Privada de
           Facturación Electrónica SUNAT
         </Text>
       </Container>

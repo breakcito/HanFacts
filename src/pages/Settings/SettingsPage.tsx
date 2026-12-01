@@ -62,7 +62,7 @@ export function SettingsPage() {
       mail_password: "",
       mail_encryption: "tls",
       mail_from_address: "",
-      mail_from_name: "Factos Facturador",
+      mail_from_name: "Haniafacs Facturador",
     },
   });
 
@@ -87,7 +87,7 @@ export function SettingsPage() {
         mail_password: data.mail.has_password ? "********" : "",
         mail_encryption: data.mail.mail_encryption || "tls",
         mail_from_address: data.mail.mail_from_address || "",
-        mail_from_name: data.mail.mail_from_name || "Factos Facturador",
+        mail_from_name: data.mail.mail_from_name || "Haniafacs Facturador",
       });
 
       apisForm.setValues({
@@ -366,7 +366,7 @@ export function SettingsPage() {
 
                     <TextInput
                       label="Usuario / Correo Electrónico SMTP"
-                      placeholder="facturacion@factos.pe"
+                      placeholder="facturacion@haniafacs.pe"
                       required
                       {...mailForm.getInputProps("mail_username")}
                     />
@@ -384,7 +384,7 @@ export function SettingsPage() {
                       <Grid.Col span={{ base: 12, sm: 6 }}>
                         <TextInput
                           label="Correo Remitente (From)"
-                          placeholder="facturacion@factos.pe"
+                          placeholder="facturacion@haniafacs.pe"
                           required
                           {...mailForm.getInputProps("mail_from_address")}
                         />
@@ -392,7 +392,7 @@ export function SettingsPage() {
                       <Grid.Col span={{ base: 12, sm: 6 }}>
                         <TextInput
                           label="Nombre Remitente"
-                          placeholder="Factos Facturador"
+                          placeholder="Haniafacs Facturador"
                           required
                           {...mailForm.getInputProps("mail_from_name")}
                         />
@@ -468,7 +468,7 @@ export function SettingsPage() {
                   Credenciales ApisPerú
                 </Title>
                 <Text size="xs" c="dimmed" mb="lg">
-                  Permite a Factos y a los desarrolladores consultar
+                  Permite a Haniafacs y a los desarrolladores consultar
                   automáticamente nombres de personas por DNI, datos de empresas
                   por RUC y tipo de cambio oficial SBS/SUNAT.
                 </Text>
