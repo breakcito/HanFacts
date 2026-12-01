@@ -622,11 +622,11 @@ export function CompaniesPage() {
           setEditModalOpen(false);
         }}
         title={
-          <Title order={4}>
+          <Text component="span" fw={700} fz="var(--mantine-h4-font-size)">
             {editModalOpen
               ? `Editar Empresa: ${selectedCompany?.business_name}`
               : "Registrar Nueva Empresa Emisora"}
-          </Title>
+          </Text>
         }
         size="xl"
         centered
