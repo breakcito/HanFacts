@@ -55,7 +55,9 @@ export interface Company {
   email_template_settings?: {
     color?: string;
     footer_text?: string;
+    use_custom_smtp?: boolean;
   } | null;
+  use_custom_smtp?: boolean;
   mail_host?: string | null;
   mail_port?: number | null;
   mail_username?: string | null;

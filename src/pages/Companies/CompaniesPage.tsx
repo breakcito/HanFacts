@@ -65,6 +65,8 @@ export function CompaniesPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [certificateFile, setCertificateFile] = useState<File | null>(null);
+  const [loadingEdit, setLoadingEdit] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // Form for creation & update
   const form = useForm({
@@ -72,7 +74,6 @@ export function CompaniesPage() {
       user_id: "",
       ruc: "",
       business_name: "",
-      trademark_name: "",
       address: "",
       ubigeo: "",
       department: "",
@@ -91,6 +92,7 @@ export function CompaniesPage() {
       email_notifications_active: true,
       company_copy_emails_text: "",
       send_to_client_email: true,
+      use_custom_smtp: false,
       mail_host: "",
       mail_port: 587,
       mail_username: "",
@@ -106,8 +108,6 @@ export function CompaniesPage() {
           : "El RUC debe tener 11 dígitos y empezar con 10, 15, 17 o 20",
       business_name: (val) =>
         val.trim().length > 0 ? null : "Razón social requerida",
-      sol_user: (val) =>
-        val.trim().length > 0 ? null : "Usuario SOL requerido",
     },
   });
 
@@ -164,7 +164,6 @@ export function CompaniesPage() {
       const res = await api.services.ruc(ruc);
       const data = res.data;
       form.setFieldValue("business_name", data.razon_social || "");
-      form.setFieldValue("trademark_name", data.nombre_comercial || "");
       form.setFieldValue("address", data.direccion || "");
       form.setFieldValue("department", data.departamento || "");
       form.setFieldValue("province", data.provincia || "");
@@ -188,26 +187,55 @@ export function CompaniesPage() {
   };
 
   const handleSubmitCompany = async (values: typeof form.values) => {
+    const isEditing = Boolean(selectedCompany && editModalOpen);
     const formData = new FormData();
 
+    const nullableFieldsOnEdit = new Set([
+      "address",
+      "ubigeo",
+      "department",
+      "province",
+      "district",
+      "client_id",
+      "client_secret",
+      "webhook_url",
+      "webhook_secret",
+      "mail_host",
+      "mail_username",
+      "mail_password",
+      "mail_encryption",
+      "mail_from_address",
+      "mail_from_name",
+    ]);
+
     Object.entries(values).forEach(([key, val]) => {
+      if (isEditing && key === "ruc") {
+        return;
+      }
       if (key === "company_copy_emails_text") {
         const emails = (val as string)
           .split(",")
           .map((e) => e.trim())
           .filter((e) => e.length > 0);
-        emails.forEach((email, idx) =>
-          formData.append(`company_copy_emails[${idx}]`, email),
-        );
+        if (emails.length > 0) {
+          emails.forEach((email, idx) =>
+            formData.append(`company_copy_emails[${idx}]`, email),
+          );
+        } else if (isEditing) {
+          formData.append("company_copy_emails", "");
+        }
       } else if (
         key === "is_production" ||
         key === "is_active" ||
         key === "email_notifications_active" ||
-        key === "send_to_client_email"
+        key === "send_to_client_email" ||
+        key === "use_custom_smtp"
       ) {
         formData.append(key, val ? "1" : "0");
       } else if (val !== null && val !== undefined && val !== "") {
         formData.append(key, String(val));
+      } else if (isEditing && nullableFieldsOnEdit.has(key)) {
+        formData.append(key, "");
       }
     });
 
@@ -215,8 +243,9 @@ export function CompaniesPage() {
       formData.append("certificate", certificateFile);
     }
 
+    setSubmitting(true);
     try {
-      if (selectedCompany && editModalOpen) {
+      if (isEditing && selectedCompany) {
         await api.companies.update(selectedCompany.id, formData);
         notifications.show({
           title: "Empresa Actualizada",
@@ -243,44 +272,65 @@ export function CompaniesPage() {
         color: "red",
         autoClose: 8000,
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const handleOpenEdit = (comp: Company) => {
-    setSelectedCompany(comp);
-    setCertificateFile(null);
+  const applyCompanyToForm = (comp: Company) => {
     form.setValues({
       user_id: comp.user_id ? String(comp.user_id) : "",
-      ruc: comp.ruc,
-      business_name: comp.business_name,
-      trademark_name: comp.trademark_name || "",
+      ruc: comp.ruc || "",
+      business_name: comp.business_name || "",
       address: comp.address || "",
       ubigeo: comp.ubigeo || "",
       department: comp.department || "",
       province: comp.province || "",
       district: comp.district || "",
       establishment_code: comp.establishment_code || "0000",
-      sol_user: comp.sol_user,
-      sol_pass: "",
+      sol_user: comp.sol_user || "",
+      sol_pass: comp.sol_pass || "",
       client_id: comp.client_id || "",
-      client_secret: "",
-      certificate_pass: "",
+      client_secret: comp.client_secret || "",
+      certificate_pass: comp.certificate_pass || "",
       webhook_url: comp.webhook_url || "",
-      webhook_secret: "",
-      is_production: comp.is_production,
-      is_active: comp.is_active,
-      email_notifications_active: comp.email_notifications_active,
+      webhook_secret: comp.webhook_secret || "",
+      is_production: Boolean(comp.is_production),
+      is_active: comp.is_active !== false,
+      email_notifications_active: Boolean(comp.email_notifications_active),
       company_copy_emails_text: comp.company_copy_emails?.join(", ") || "",
-      send_to_client_email: comp.send_to_client_email,
+      send_to_client_email: Boolean(comp.send_to_client_email),
+      use_custom_smtp: Boolean(comp.use_custom_smtp),
       mail_host: comp.mail_host || "",
       mail_port: comp.mail_port || 587,
       mail_username: comp.mail_username || "",
-      mail_password: "",
+      mail_password: comp.mail_password || "",
       mail_encryption: comp.mail_encryption || "tls",
       mail_from_address: comp.mail_from_address || "",
       mail_from_name: comp.mail_from_name || "",
     });
+  };
+
+  const handleOpenEdit = async (comp: Company) => {
+    setSelectedCompany(comp);
+    setCertificateFile(null);
+    applyCompanyToForm(comp);
     setEditModalOpen(true);
+    setLoadingEdit(true);
+    try {
+      const fullCompany = await api.companies.getById(comp.id);
+      setSelectedCompany(fullCompany);
+      applyCompanyToForm(fullCompany);
+    } catch (err: any) {
+      notifications.show({
+        title: "Aviso",
+        message:
+          err.message || "No se pudo cargar el detalle completo de la empresa",
+        color: "orange",
+      });
+    } finally {
+      setLoadingEdit(false);
+    }
   };
 
   const handleDeleteCompany = async (comp: Company) => {
@@ -506,11 +556,6 @@ export function CompaniesPage() {
                       >
                         {comp.ruc}
                       </Text>
-                      {comp.trademark_name && (
-                        <Badge size="xs" variant="outline" color="blue">
-                          {comp.trademark_name}
-                        </Badge>
-                      )}
                     </Table.Td>
 
                     {/* Desarrollador */}
@@ -698,12 +743,6 @@ export function CompaniesPage() {
                 />
 
                 <TextInput
-                  label="Nombre Comercial"
-                  placeholder="Haniafacs Tech"
-                  {...form.getInputProps("trademark_name")}
-                />
-
-                <TextInput
                   label="Dirección Fiscal"
                   placeholder="AV. LOS PROCERES 123 - URB. CENTRAL"
                   {...form.getInputProps("address")}
@@ -772,7 +811,6 @@ export function CompaniesPage() {
                     <TextInput
                       label="Usuario Secundario SOL"
                       placeholder="MODDATOS"
-                      required
                       {...form.getInputProps("sol_user")}
                     />
                   </Grid.Col>
@@ -780,7 +818,6 @@ export function CompaniesPage() {
                     <PasswordInput
                       label="Clave SOL"
                       placeholder={editModalOpen ? "••••••••" : "moddatos"}
-                      required={!editModalOpen}
                       {...form.getInputProps("sol_pass")}
                     />
                   </Grid.Col>
@@ -817,7 +854,17 @@ export function CompaniesPage() {
 
                 <FileInput
                   label="Archivo del Certificado (.pem, .pfx, .crt)"
-                  placeholder="Seleccionar archivo cert.pem"
+                  placeholder={
+                    editModalOpen && selectedCompany?.certificate_path
+                      ? `Cargado: ${selectedCompany.certificate_path.split("/").pop()} (seleccionar solo para reemplazar)`
+                      : "Seleccionar archivo cert.pem"
+                  }
+                  description={
+                    editModalOpen && selectedCompany?.certificate_path
+                      ? `Certificado actual en servidor: ${selectedCompany.certificate_path}`
+                      : undefined
+                  }
+                  clearable
                   value={certificateFile}
                   onChange={setCertificateFile}
                 />
@@ -825,7 +872,6 @@ export function CompaniesPage() {
                 <PasswordInput
                   label="Contraseña del Certificado Digital"
                   placeholder={editModalOpen ? "••••••••" : "123456"}
-                  required={!editModalOpen}
                   {...form.getInputProps("certificate_pass")}
                 />
               </Stack>
@@ -874,26 +920,47 @@ export function CompaniesPage() {
             {/* Tab 4: Correo Propio SMTP */}
             <Tabs.Panel value="mail">
               <Stack gap="md">
+                <Switch
+                  label="Activar servidor SMTP propio"
+                  description="Si está desactivado, los correos se enviarán usando el servidor central del facturador aunque existan datos escritos abajo."
+                  {...form.getInputProps("use_custom_smtp", {
+                    type: "checkbox",
+                  })}
+                />
+
                 <Text size="xs" c="dimmed">
-                  Si completa estos datos, los comprobantes de esta empresa se
-                  enviarán desde este servidor SMTP. Si los deja vacíos, se
-                  enviarán automáticamente a través del correo central del
-                  facturador configurado por el super administrador.
+                  Solo si activa esta opción, los comprobantes de esta empresa
+                  se enviarán desde este servidor SMTP en lugar del correo
+                  central del facturador.
                 </Text>
 
                 <Grid gap="md">
-                  <Grid.Col span={{ base: 12, sm: 8 }}>
+                  <Grid.Col span={{ base: 12, sm: 6 }}>
                     <TextInput
                       label="Host SMTP"
                       placeholder="smtp.gmail.com"
+                      disabled={!form.values.use_custom_smtp}
                       {...form.getInputProps("mail_host")}
                     />
                   </Grid.Col>
-                  <Grid.Col span={{ base: 12, sm: 4 }}>
+                  <Grid.Col span={{ base: 12, sm: 3 }}>
                     <NumberInput
                       label="Puerto"
                       placeholder="587"
+                      disabled={!form.values.use_custom_smtp}
                       {...form.getInputProps("mail_port")}
+                    />
+                  </Grid.Col>
+                  <Grid.Col span={{ base: 12, sm: 3 }}>
+                    <Select
+                      label="Cifrado"
+                      disabled={!form.values.use_custom_smtp}
+                      data={[
+                        { value: "tls", label: "TLS" },
+                        { value: "ssl", label: "SSL" },
+                        { value: "none", label: "Ninguno" },
+                      ]}
+                      {...form.getInputProps("mail_encryption")}
                     />
                   </Grid.Col>
                 </Grid>
@@ -901,11 +968,13 @@ export function CompaniesPage() {
                 <TextInput
                   label="Usuario SMTP"
                   placeholder="facturacion@miempresa.pe"
+                  disabled={!form.values.use_custom_smtp}
                   {...form.getInputProps("mail_username")}
                 />
                 <PasswordInput
                   label="Contraseña SMTP"
                   placeholder="••••••••"
+                  disabled={!form.values.use_custom_smtp}
                   {...form.getInputProps("mail_password")}
                 />
 
@@ -914,6 +983,7 @@ export function CompaniesPage() {
                     <TextInput
                       label="Correo Remitente"
                       placeholder="facturacion@miempresa.pe"
+                      disabled={!form.values.use_custom_smtp}
                       {...form.getInputProps("mail_from_address")}
                     />
                   </Grid.Col>
@@ -921,6 +991,7 @@ export function CompaniesPage() {
                     <TextInput
                       label="Nombre Remitente"
                       placeholder="Facturación Mi Empresa"
+                      
                       {...form.getInputProps("mail_from_name")}
                     />
                   </Grid.Col>
@@ -939,7 +1010,12 @@ export function CompaniesPage() {
             >
               Cancelar
             </Button>
-            <Button type="submit" color="teal">
+            <Button
+              type="submit"
+              color="teal"
+              loading={submitting}
+              disabled={loadingEdit}
+            >
               {editModalOpen ? "Guardar Cambios" : "Registrar Empresa"}
             </Button>
           </Group>
