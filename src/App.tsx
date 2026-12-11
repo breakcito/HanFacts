@@ -8,6 +8,7 @@ import { CompaniesPage } from "./pages/Companies/CompaniesPage";
 import { DashboardPage } from "./pages/Dashboard/DashboardPage";
 import { DespatchesPage } from "./pages/Despatches/DespatchesPage";
 import { DocumentsPage } from "./pages/Documents/DocumentsPage";
+import { InternLogsPage } from "./pages/Admin/InternLogsPage";
 import { LoginPage } from "./pages/Login/LoginPage";
 import { SettingsPage } from "./pages/Settings/SettingsPage";
 import { UsersPage } from "./pages/Users/UsersPage";
@@ -100,6 +101,14 @@ export function App() {
             element={
               <ProtectedRoute requireSuperAdmin>
                 <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="intern-logs"
+            element={
+              <ProtectedRoute requireSuperAdmin>
+                <InternLogsPage />
               </ProtectedRoute>
             }
           />

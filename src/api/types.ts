@@ -261,3 +261,61 @@ export interface SystemSettingsData {
     exchange_rate_url: string;
   };
 }
+
+export type InternLogLevel = "info" | "warning" | "error" | "debug";
+
+export type InternLogChannel =
+  | "http"
+  | "invoice"
+  | "despatch"
+  | "document"
+  | "voiding"
+  | "xml"
+  | "sunat"
+  | "greenter"
+  | "job"
+  | "webhook"
+  | "email"
+  | "mail"
+  | "auth"
+  | "system"
+  | "general";
+
+export interface InternLogEntry {
+  id?: string | number;
+  timestamp: string;
+  level: InternLogLevel | (string & {});
+  channel: InternLogChannel | (string & {});
+  event?: string;
+  message: string;
+  request_id?: string | null;
+  user_id?: number | string | null;
+  company_id?: string | number | null;
+  document_number?: string | null;
+  method?: string | null;
+  path?: string | null;
+  url?: string | null;
+  status_code?: number | null;
+  duration_ms?: number | null;
+  ip?: string | null;
+  context?: Record<string, unknown> | unknown[] | string | null;
+}
+
+export interface InternLogsQueryParams {
+  date?: string;
+  level?: string;
+  channel?: string;
+  document_number?: string;
+  search?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface InternLogsResponse {
+  date?: string;
+  data: InternLogEntry[];
+  current_page: number;
+  last_page: number;
+  per_page?: number;
+  total: number;
+}

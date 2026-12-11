@@ -4,6 +4,9 @@ import type {
   DashboardStats,
   Despatch,
   Document,
+  InternLogEntry,
+  InternLogsQueryParams,
+  InternLogsResponse,
   SystemSettingsData,
   User,
 } from "./types";
@@ -532,6 +535,120 @@ export const api = {
       await request(`/api-keys/${id}`, {
         method: "DELETE",
       });
+    },
+  },
+
+  // Admin Intern Logs (Super Admin only)
+  admin: {
+    getInternLogDates: async (): Promise<string[]> => {
+      const res = await request<
+        | { status?: string; data?: unknown }
+        | { dates?: unknown }
+        | unknown[]
+      >("/admin/intern-logs/dates");
+
+      let raw: unknown[] = [];
+      if (Array.isArray(res)) {
+        raw = res;
+      } else if (res && typeof res === "object") {
+        if ("data" in res && Array.isArray(res.data)) {
+          raw = res.data;
+        } else if (
+          "data" in res &&
+          res.data &&
+          typeof res.data === "object" &&
+          "dates" in res.data &&
+          Array.isArray((res.data as { dates?: unknown[] }).dates)
+        ) {
+          raw = (res.data as { dates: unknown[] }).dates;
+        } else if ("dates" in res && Array.isArray(res.dates)) {
+          raw = res.dates;
+        }
+      }
+
+      return raw
+        .map((item) => {
+          if (typeof item === "string") return item;
+          if (item && typeof item === "object" && "date" in item) {
+            return String((item as { date: unknown }).date ?? "");
+          }
+          return "";
+        })
+        .filter(Boolean);
+    },
+
+    getInternLogs: async (
+      params?: InternLogsQueryParams,
+    ): Promise<InternLogsResponse> => {
+      const query = new URLSearchParams();
+      if (params?.date) query.append("date", params.date);
+      if (params?.level) query.append("level", params.level);
+      if (params?.channel) query.append("channel", params.channel);
+      if (params?.document_number)
+        query.append("document_number", params.document_number);
+      if (params?.search) query.append("search", params.search);
+      if (params?.page) query.append("page", params.page.toString());
+      if (params?.per_page)
+        query.append("per_page", params.per_page.toString());
+
+      interface InternLogsPaginationMeta {
+        current_page?: number;
+        last_page?: number;
+        per_page?: number;
+        total?: number;
+      }
+
+      interface RawInternLogsPayload {
+        date?: string;
+        items?: InternLogEntry[];
+        pagination?: InternLogsPaginationMeta;
+        data?: InternLogEntry[] | RawInternLogsPayload;
+        current_page?: number;
+        last_page?: number;
+        per_page?: number;
+        total?: number;
+        meta?: InternLogsPaginationMeta;
+      }
+
+      const res = await request<RawInternLogsPayload | InternLogEntry[]>(
+        `/admin/intern-logs${query.toString() ? `?${query.toString()}` : ""}`,
+      );
+
+      if (Array.isArray(res)) {
+        return {
+          data: res,
+          current_page: 1,
+          last_page: 1,
+          total: res.length,
+        };
+      }
+
+      const payload: RawInternLogsPayload =
+        res.data && !Array.isArray(res.data) ? res.data : res;
+      const entries: InternLogEntry[] = Array.isArray(payload.items)
+        ? payload.items
+        : Array.isArray(payload.data)
+          ? payload.data
+          : Array.isArray(res.data)
+            ? res.data
+            : [];
+
+      const pagination = payload.pagination ?? res.meta;
+
+      return {
+        date: payload.date ?? res.date,
+        data: entries,
+        current_page: Number(
+          pagination?.current_page ?? payload.current_page ?? 1,
+        ),
+        last_page: Number(
+          pagination?.last_page ?? payload.last_page ?? 1,
+        ),
+        per_page: pagination?.per_page ?? payload.per_page,
+        total: Number(
+          pagination?.total ?? payload.total ?? entries.length,
+        ),
+      };
     },
   },
 };
